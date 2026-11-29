@@ -14,11 +14,11 @@ DialogView {
     property bool closing: false
     title: {
         if(expired)
-            qsTr("Credentials Expired: Refresh PSN Remote Connection")
+            qsTr("Credenciais expiradas. Renove a conexão remota via PSN")
         else
-            qsTr("Setup Automatic PSN Remote Connection")
+            qsTr("Configurar conexão remota automática via PSN")
     }
-    buttonText: qsTr("Setup")
+    buttonText: qsTr("Configurar")
     buttonEnabled: url.text.trim()
     buttonVisible: false
     onAccepted: {
@@ -303,7 +303,7 @@ DialogView {
             columnSpacing: 20
 
             Label {
-                text: qsTr("Open Web Browser with copied URL")
+                text: qsTr("Abrir o endereço copiado no navegador")
                 visible: psnurl
             }
 
@@ -317,7 +317,7 @@ DialogView {
 
             C.Button {
                 id: copyUrl
-                text: qsTr("Click to Re-Copy URL")
+                text: qsTr("Copiar endereço novamente")
                 onClicked: {
                     openurl.selectAll()
                     openurl.copy()
@@ -329,7 +329,7 @@ DialogView {
             }
 
             Label {
-                text: qsTr("Redirect URL from Web Browser")
+                text: qsTr("Endereço de redirecionamento do navegador")
             }
 
             TextField {
@@ -352,7 +352,7 @@ DialogView {
                 KeyNavigation.right: pasteUrl
                 C.Button {
                     id: pasteUrl
-                    text: qsTr("Click to Paste URL")
+                    text: qsTr("Colar endereço")
                     anchors {
                         left: parent.right
                         verticalCenter: parent.verticalCenter
@@ -378,7 +378,7 @@ DialogView {
                 parent: Overlay.overlay
                 x: Math.round((root.width - width) / 2)
                 y: Math.round((root.height - height) / 2)
-                title: qsTr("Create PSN Automatic Remote Connection Token")
+                title: qsTr("Autorizar conexão remota automática via PSN")
                 modal: true
                 closePolicy: Popup.NoAutoClose
                 standardButtons: Dialog.Cancel
