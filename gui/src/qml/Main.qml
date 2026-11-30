@@ -12,6 +12,8 @@ Item {
     readonly property bool preferSeparateStreamSettingsWindows: Chiaki.window.runtimeRendererBackend === 1 && Chiaki.session
     property bool useSeparateStreamSettingsWindows: false
     Material.theme: Material.Dark
+    Material.primary: "#171717"
+    Material.background: "#101010"
     Material.accent: "#ff8a24"
 
     function controllerButton(name) {

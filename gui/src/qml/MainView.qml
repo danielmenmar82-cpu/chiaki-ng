@@ -77,6 +77,18 @@ Pane {
         }
         height: 80
 
+        background: Rectangle {
+            color: toolBar.Material.primary
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 2
+                color: toolBar.Material.accent
+            }
+        }
+
         RowLayout {
             anchors {
                 fill: parent
