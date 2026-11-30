@@ -25,7 +25,7 @@ BEGIN
             VALUE "CompanyName", "Stret Pea"
             VALUE "FileDescription", "Bokka Play - PlayStation Remote Play"
             VALUE "FileVersion", VER_FILEVERSION_STR
-            VALUE "InternalName", "chiaki-ng"
+            VALUE "InternalName", "Bokka Play"
             VALUE "LegalCopyright", "AGPLv3 Stret Pea 2022"
             VALUE "OriginalFilename", "chiaki.exe"
             VALUE "ProductName", "Bokka Play"
@@ -37,4 +37,4 @@ BEGIN
         VALUE "Translation", 0x809, 1200
     END
 END
-IDI_ICON1 ICON DISCARDABLE "chiaking.ico"
+IDI_ICON1 ICON DISCARDABLE "bokka-play.ico"

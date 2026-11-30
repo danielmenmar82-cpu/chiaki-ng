@@ -143,11 +143,7 @@ int real_main(int argc, char *argv[])
 #endif
 	QApplication app(argc, argv);
 
-#ifdef Q_OS_MACOS
-	QGuiApplication::setWindowIcon(QIcon(":/icons/chiaking_macos.svg"));
-#else
-	QGuiApplication::setWindowIcon(QIcon(":/icons/chiaking.svg"));
-#endif
+	QGuiApplication::setWindowIcon(QIcon(":/bokka-play-icon.png"));
 
 	QCommandLineParser parser;
 	parser.setOptionsAfterPositionalArgumentsMode(QCommandLineParser::ParseAsPositionalArguments);

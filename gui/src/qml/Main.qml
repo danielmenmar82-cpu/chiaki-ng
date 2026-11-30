@@ -8,7 +8,6 @@ import org.streetpea.chiaking
 Item {
     id: root
     property list<Item> restoreFocusItems
-    property bool initialAsk: false
     readonly property bool preferSeparateStreamSettingsWindows: Chiaki.window.runtimeRendererBackend === 1 && Chiaki.session
     property bool useSeparateStreamSettingsWindows: false
     Material.theme: Material.Dark
@@ -171,7 +170,7 @@ Item {
 
     function showRendererFallbackDialog(reason) {
         showInfoDialog(qsTr("Renderer Fallback"),
-                       qsTr("Vulkan renderer is unavailable and chiaki-ng switched to OpenGL.\n\nReason: %1").arg(reason));
+                       qsTr("O renderizador Vulkan está indisponível. O Bokka Play passou a usar OpenGL.\n\nMotivo: %1").arg(reason));
     }
 
     function showRemindDialog(title, text, remotePlay, callback) {
@@ -188,8 +187,8 @@ Item {
         stack.push(registDialogComponent, {host: host, ps5: ps5});
     }
 
-    function showSettingsDialog() {
-        stack.push(settingsDialogComponent);
+    function showSettingsDialog(section = "") {
+        stack.push(settingsDialogComponent, {initialSection: section});
     }
 
     function showDisplaySettingsDialog() {

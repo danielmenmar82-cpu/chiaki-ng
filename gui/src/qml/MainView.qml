@@ -8,22 +8,23 @@ import org.streetpea.chiaking
 Pane {
     padding: 0
     id: consolePane
-    StackView.onActivated: {
-        forceActiveFocus(Qt.TabFocusReason);
-        if(!Chiaki.autoConnect && !root.initialAsk && !Chiaki.window.directStream)
-        {
-            root.initialAsk = true;
-            if(Chiaki.settings.addSteamShortcutAsk && (typeof Chiaki.createSteamShortcut === "function"))
-                root.showRemindDialog(qsTr("Official Steam artwork + controller layout"), qsTr("Would you like to either create a new non-Steam game for chiaki-ng\nor update an existing non-Steam game with the official artwork and controller layout?") + "\n\n" + qsTr("(Note: If you select no now and want to do this later, click the button or press R3 from the main menu.)"), false, () => root.showSteamShortcutDialog(true));
-            else if(Chiaki.settings.remotePlayAsk)
-            {
-                if(!Chiaki.settings.psnRefreshToken || !Chiaki.settings.psnAuthToken || !Chiaki.settings.psnAuthTokenExpiry || !Chiaki.settings.psnAccountId)
-                    root.showRemindDialog(qsTr("Uso remoto via PSN"), qsTr("Quer conectar sua conta da PSN?\nVocê poderá registrar o console automaticamente e jogar fora de casa sem redirecionar portas.") + "\n\n" + qsTr("Você também pode configurar a conexão pela seção Config das configurações."), true, () => root.showPSNTokenDialog(false));
-                else
-                    Chiaki.settings.remotePlayAsk = false;
-            }
+    function selectRemoteConsole() {
+        if (!Chiaki.settings.psnAuthToken) {
+            root.showPSNTokenDialog(false, false);
+            return;
         }
+        const remoteIndex = Chiaki.hosts.findIndex(host => host.display && host.duid && !host.discovered);
+        if (remoteIndex >= 0) {
+            hostsView.currentIndex = remoteIndex;
+            hostsView.positionViewAtIndex(remoteIndex, ListView.Contain);
+            hostsView.forceActiveFocus(Qt.TabFocusReason);
+            return;
+        }
+        Chiaki.refreshPsnToken();
+        root.showInfoDialog(qsTr("Conexão remota"), qsTr("A lista de consoles da PSN está sendo atualizada. Se o console estiver na mesma rede, use a conexão local ou teste a conexão externa em outra rede."));
     }
+
+    StackView.onActivated: forceActiveFocus(Qt.TabFocusReason)
     Keys.onUpPressed: {
         if(hostsView.currentItem && hostsView.currentItem.visible)
         {
@@ -44,7 +45,7 @@ Pane {
     Keys.onReturnPressed: if (hostsView.currentItem) hostsView.currentItem.connectToHost()
     Keys.onYesPressed: if (hostsView.currentItem) hostsView.currentItem.wakeUpHost()
     Keys.onNoPressed: if (hostsView.currentItem) hostsView.currentItem.deleteHost()
-    Keys.onEscapePressed: root.showConfirmDialog(qsTr("Quit"), qsTr("Are you sure you want to quit?"), () => Qt.quit())
+    Keys.onEscapePressed: root.showConfirmDialog(qsTr("Sair"), qsTr("Quer sair do Bokka Play?"), () => Qt.quit())
     Keys.onPressed: (event) => {
         if (event.modifiers)
             return;
@@ -68,11 +69,70 @@ Pane {
         }
     }
 
+    background: Rectangle { color: "#101010" }
+
+    Rectangle {
+        id: sidebar
+        width: Math.min(246, consolePane.width * 0.24)
+        anchors { top: parent.top; bottom: parent.bottom; left: parent.left }
+        color: "#131313"
+
+        ColumnLayout {
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+            spacing: 6
+
+            Image {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 166
+                Layout.bottomMargin: 8
+                source: "qrc:/bokka-play-logo.png"
+                fillMode: Image.PreserveAspectFit
+            }
+
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("Início")
+                highlighted: true
+                onClicked: consolePane.forceActiveFocus(Qt.TabFocusReason)
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("Consoles")
+                onClicked: hostsView.forceActiveFocus(Qt.TabFocusReason)
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("Conexão remota")
+                onClicked: consolePane.selectRemoteConsole()
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("Controles")
+                onClicked: root.showSettingsDialog("controllers")
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("Qualidade de vídeo")
+                onClicked: root.showDisplaySettingsDialog()
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("Perfis")
+                onClicked: root.showProfileDialog()
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("Configurações")
+                onClicked: root.showSettingsDialog()
+            }
+        }
+    }
+
     ToolBar {
         id: toolBar
         anchors {
             top: parent.top
-            left: parent.left
+            left: sidebar.right
             right: parent.right
         }
         height: 80
@@ -107,13 +167,18 @@ Pane {
                 Material.roundedScale: Material.SmallScale
             }
 
-            Item { Layout.fillWidth: true }
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("Uso remoto · PS4 / PS5")
+                font.bold: true
+                elide: Text.ElideRight
+            }
 
             Button {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 350
+                Layout.preferredWidth: 195
                 flat: true
-                text: "Create Steam Shortcut"
+                text: "Criar atalho da Steam"
                 focusPolicy: Qt.NoFocus
                 onClicked: root.showSteamShortcutDialog(false)
                 Material.roundedScale: Material.SmallScale
@@ -133,9 +198,9 @@ Pane {
 
             Button {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: 210
                 flat: true
-                text: "Refresh PSN Hosts"
+                text: qsTr("Atualizar consoles PSN")
                 icon.source: "qrc:/icons/r1.svg"
                 focusPolicy: Qt.NoFocus
                 onClicked: Chiaki.refreshPsnToken();
@@ -145,7 +210,7 @@ Pane {
 
             Button {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: 210
                 flat: true
                 focusPolicy: Qt.NoFocus
                 Material.roundedScale: Material.SmallScale
@@ -154,9 +219,9 @@ Pane {
 
             Button {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 300
+                Layout.preferredWidth: 175
                 flat: true
-                text: "Add Manual Host"
+                text: "Adicionar console"
                 focusPolicy: Qt.NoFocus
                 onClicked: root.showManualHostDialog()
                 Material.roundedScale: Material.SmallScale
@@ -193,11 +258,12 @@ Pane {
         keyNavigationWraps: true
         anchors {
             top: toolBar.bottom
-            left: parent.left
+            left: sidebar.right
             right: parent.right
-            bottom: parent.bottom
-            bottomMargin: 50
+            bottom: playActions.top
+            margins: 20
         }
+        spacing: 12
         clip: true
         model: Chiaki.hosts
         onCountChanged: {
@@ -223,7 +289,16 @@ Pane {
             width: parent ? parent.width : 0
             height: modelData.display ? 180 : 0
             highlighted: ListView.isCurrentItem
-            onClicked: connectToHost()
+            readonly property bool canWake: !modelData.discovered && !modelData.duid
+            background: Rectangle {
+                radius: 16
+                color: delegate.highlighted ? "#241b13" : "#181818"
+                border.color: delegate.highlighted ? "#ff8a24" : "#343434"
+            }
+            onClicked: {
+                hostsView.currentIndex = index;
+                connectToHost();
+            }
 
             function connectToHost() {
                 if(modelData.discovered)
@@ -233,7 +308,7 @@ Pane {
             }
 
             function wakeUpHost() {
-                if(!modelData.discovered && !modelData.duid)
+                if (canWake)
                     Chiaki.wakeUpHost(index);
             }
 
@@ -275,9 +350,9 @@ Pane {
                         if (modelData.name)
                             t += modelData.name + "\n";
                         if (modelData.address)
-                            t += qsTr("Address: %1").arg(Chiaki.settings.streamerMode ? "hidden" : modelData.address);
+                            t += qsTr("Endereço: %1").arg(Chiaki.settings.streamerMode ? "hidden" : modelData.address);
                         if (modelData.mac)
-                            t += "\n" + qsTr("ID: %1 (%2)").arg(Chiaki.settings.streamerMode ? "hidden" : modelData.mac).arg(modelData.registered ? qsTr("registered") : qsTr("unregistered"));
+                            t += "\n" + qsTr("ID: %1 (%2)").arg(Chiaki.settings.streamerMode ? "hidden" : modelData.mac).arg(modelData.registered ? qsTr("registrado") : qsTr("sem registro"));
                         if (modelData.duid)
                         {
                             if(modelData.discovered)
@@ -308,7 +383,7 @@ Pane {
                         let t = "";
                         if(modelData.duid)
                             return t;
-                        t += qsTr("State: %1").arg(modelData.state);
+                        t += qsTr("Estado: %1").arg(modelData.state);
                         if(!modelData.discovered)
                             return t;
                         if (modelData.app)
@@ -319,7 +394,12 @@ Pane {
                     }
                 }
 
-                Item { Layout.fillWidth: true }
+                Label {
+                Layout.fillWidth: true
+                text: qsTr("Uso remoto · PS4 / PS5")
+                font.bold: true
+                elide: Text.ElideRight
+            }
 
                 ColumnLayout {
                     Layout.fillHeight: true
@@ -352,7 +432,7 @@ Pane {
 
                     Button {
                         Layout.alignment: Qt.AlignCenter
-                        text: qsTr("Wake Up")
+                        text: qsTr("Ligar")
                         flat: true
                         padding: 20
                         leftPadding: delegate.highlighted ? 50 : undefined
@@ -377,7 +457,7 @@ Pane {
 
                     Button {
                         Layout.alignment: Qt.AlignCenter
-                        text: qsTr("Update Console Pin")
+                        text: qsTr("Alterar PIN do console")
                         flat: true
                         padding: 20
                         leftPadding: delegate.highlighted ? 50 : undefined
@@ -404,46 +484,35 @@ Pane {
         }
     }     
 
-    RoundButton {
+    RowLayout {
+        id: playActions
         anchors {
-            left: parent.left
-            bottom: parent.bottom
-            margins: 20
-        }
-        icon.source: "qrc:/icons/discover-" + (checked ? "" : "off-") + "24px.svg"
-        icon.width: 50
-        icon.height: 50
-        padding: 20
-        focusPolicy: Qt.NoFocus
-        checkable: true
-        checked: Chiaki.discoveryEnabled
-        onToggled: Chiaki.discoveryEnabled = !Chiaki.discoveryEnabled
-        Material.background: Material.accent
-    }
-
-    Label {
-        anchors {
+            left: sidebar.right
             right: parent.right
             bottom: parent.bottom
             margins: 20
         }
-        text: Qt.application.version
-    }
+        spacing: 12
 
-    Image {
-        id: logoImage
-        anchors.centerIn: parent
-        source: "qrc:/icons/chiaking-logo-white.svg"
-        sourceSize: Qt.size(Math.min(parent.width, parent.height) / 2, Math.min(parent.width, parent.height) / 2)
-
-        PropertyAnimation {
-            target: logoImage
-            property: "opacity"
-            from: 0.05
-            to: 0.20
-            duration: 1000
-            easing.type: Easing.OutCubic
-            running: true
+        Button {
+            Layout.fillWidth: true
+            text: qsTr("Jogar agora")
+            highlighted: true
+            enabled: hostsView.currentItem && hostsView.currentItem.visible
+            onClicked: hostsView.currentItem.connectToHost()
+        }
+        Button {
+            text: qsTr("Ligar console")
+            enabled: hostsView.currentItem && hostsView.currentItem.canWake
+            onClicked: hostsView.currentItem.wakeUpHost()
+        }
+        Label {
+            text: qsTr("Controles conectados: %1").arg(Chiaki.controllers.length)
+        }
+        Button {
+            text: Chiaki.discoveryEnabled ? qsTr("Busca ativa") : qsTr("Busca pausada")
+            onClicked: Chiaki.discoveryEnabled = !Chiaki.discoveryEnabled
         }
     }
+
 }

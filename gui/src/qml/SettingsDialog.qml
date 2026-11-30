@@ -17,6 +17,7 @@ DialogView {
     property int selectedConsole: SettingsDialog.Console.PS5
     property bool quitControllerMapping: true
     id: dialog
+    property string initialSection: ""
     title: qsTr("Settings")
     header: qsTr("* Defaults in () to right of value or marked with (Default)")
     buttonVisible: false
@@ -167,6 +168,7 @@ DialogView {
     Item {
         TabBar {
             id: bar
+            currentIndex: dialog.initialSection === "controllers" ? 6 : 0
             anchors {
                 top: parent.top
                 left: parent.left
@@ -3129,14 +3131,14 @@ DialogView {
                     Layout.preferredWidth: 200
                     fillMode: Image.PreserveAspectFit
                     verticalAlignment: Image.AlignTop
-                    source: "qrc:icons/chiaking-logo.svg"
+                    source: "qrc:/bokka-play-logo.png"
                 }
 
                 Label {
                     Layout.preferredWidth: 400
                     verticalAlignment: Text.AlignTop
                     wrapMode: Text.Wrap
-                    text: "<h1>chiaki-ng</h1> by Street Pea, version %1
+                    text: "<h1>Bokka Play</h1>Versão %1 · baseado no Chiaki-ng de Street Pea
                         <h2>Fork of Chiaki</h2> by Florian Markl at version 2.1.1
 
                         <p>This program is free software: you can redistribute it and/or modify
